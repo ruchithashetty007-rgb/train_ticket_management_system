@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { User, Mail, Lock, Train } from 'lucide-react'
+import { User, Mail, Lock, Train, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 export default function Register() {
@@ -11,6 +11,8 @@ export default function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -31,12 +33,7 @@ export default function Register() {
     try {
       setLoading(true)
 
-      const data = await register(
-        email,
-        password,
-        name,
-        ''
-      )
+      const data = await register(email, password, name, '')
 
       if (data.user && !data.session) {
         alert('Registration successful! Please verify your email, then login.')
@@ -45,6 +42,7 @@ export default function Register() {
       }
 
       navigate('/login')
+
     } catch (err) {
       setError(err.message || 'Registration failed. Please try again.')
     } finally {
@@ -93,24 +91,38 @@ export default function Register() {
           <div className="input-box">
             <Lock size={18} />
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               placeholder="Create a password"
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="password-toggle"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
           </div>
 
           <label>Confirm Password</label>
           <div className="input-box">
             <Lock size={18} />
             <input
-              type="password"
+              type={showConfirmPassword ? 'text' : 'password'}
               placeholder="Confirm your password"
               value={confirmPassword}
               onChange={e => setConfirmPassword(e.target.value)}
               required
             />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="password-toggle"
+            >
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
           </div>
 
           {error && <p className="auth-error">{error}</p>}

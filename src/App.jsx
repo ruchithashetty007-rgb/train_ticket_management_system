@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom'
 import { Train, Home, Search, Ticket, User, LogIn, LogOut, LayoutDashboard } from 'lucide-react'
 
 import { useAuth } from './context/AuthContext'
@@ -13,6 +13,21 @@ import TicketPage from './pages/Ticket'
 import AdminDashboard from './pages/AdminDashboard'
 
 import './App.css'
+
+// Protected Route - checks whether the user is logged in
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return <p>Checking login...</p>
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  return children
+}
 
 function Navbar() {
   const { user, logout } = useAuth()
@@ -69,14 +84,48 @@ function App() {
 
         <main>
           <Routes>
+            {/* Public pages */}
             <Route path="/" element={<HomePage />} />
             <Route path="/search" element={<SearchTrains />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/book-ticket" element={<BookTicket />} />
-            <Route path="/my-bookings" element={<MyBookings />} />
-            <Route path="/ticket" element={<TicketPage />} />
-            <Route path="/admin" element={<AdminDashboard />} />
+
+            {/* Protected pages */}
+            <Route
+              path="/book-ticket"
+              element={
+                <ProtectedRoute>
+                  <BookTicket />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/my-bookings"
+              element={
+                <ProtectedRoute>
+                  <MyBookings />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/ticket"
+              element={
+                <ProtectedRoute>
+                  <TicketPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
 
             <Route path="*" element={<HomePage />} />
           </Routes>

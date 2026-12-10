@@ -8,8 +8,10 @@ import {
   Clock,
   Train,
   ArrowRight,
-  Armchair
+  Armchair,
+  ShieldCheck
 } from 'lucide-react'
+
 import './SearchTrains.css'
 
 const trainData = [
@@ -63,49 +65,96 @@ export default function SearchTrains() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const [from, setFrom] = useState(location.state?.from || '')
-  const [to, setTo] = useState(location.state?.to || '')
-  const [date, setDate] = useState('')
-  const [searched, setSearched] = useState(false)
+  const {
+    from = '',
+    to = '',
+    date = '',
+    quota = 'General',
+    concession = 'None'
+  } = location.state || {}
 
-  const today = new Date().toISOString().split('T')[0]
+  const [editSearch, setEditSearch] = useState(false)
+
+  const [searchFrom, setSearchFrom] = useState(from)
+  const [searchTo, setSearchTo] = useState(to)
+  const [searchDate, setSearchDate] = useState(date)
+
+  const [activeSearch, setActiveSearch] = useState({
+    from,
+    to,
+    date
+  })
+
+  const [searched, setSearched] = useState(
+    Boolean(from && to && date)
+  )
+
+  const today = new Date().toLocaleDateString('en-CA')
 
   const results = trainData.filter(
     train =>
-      train.from.toLowerCase() === from.trim().toLowerCase() &&
-      train.to.toLowerCase() === to.trim().toLowerCase()
+      train.from.toLowerCase() === activeSearch.from.trim().toLowerCase() &&
+      train.to.toLowerCase() === activeSearch.to.trim().toLowerCase()
   )
 
   function handleSearch(event) {
     event.preventDefault()
 
-    if (!from.trim() || !to.trim() || !date) {
-      alert('Please enter departure city, destination and journey date.')
+    if (!searchFrom.trim() || !searchTo.trim() || !searchDate) {
+      alert('Please enter all journey details.')
       return
     }
 
-    if (from.trim().toLowerCase() === to.trim().toLowerCase()) {
-      alert('Departure and destination cities cannot be the same.')
+    if (searchFrom.trim().toLowerCase() === searchTo.trim().toLowerCase()) {
+      alert('Departure and destination cannot be the same.')
       return
     }
 
+    const newSearch = {
+      from: searchFrom,
+      to: searchTo,
+      date: searchDate
+    }
+
+    setActiveSearch(newSearch)
     setSearched(true)
+    setEditSearch(false)
+
+    navigate('/search', {
+      state: {
+        ...newSearch,
+        quota,
+        concession
+      },
+      replace: true
+    })
   }
 
   function swapCities() {
-    setFrom(to)
-    setTo(from)
+    setSearchFrom(searchTo)
+    setSearchTo(searchFrom)
   }
 
   return (
     <main className="search-page">
 
+      {/* Heading */}
       <section className="search-heading">
-        <span className="heading-tag">YOUR JOURNEY STARTS HERE</span>
-        <h1>Find Your <span>Train</span></h1>
-        <p>Search trains, compare timings and book your journey easily.</p>
+        <span className="heading-tag">
+          <ShieldCheck size={15} />
+          YOUR JOURNEY STARTS HERE
+        </span>
+
+        <h1>
+          Find Your <span>Train</span>
+        </h1>
+
+        <p>
+          Search trains, compare timings and book your journey easily.
+        </p>
       </section>
 
+      {/* Journey Details */}
       <section className="search-box">
 
         <div className="search-box-title">
@@ -114,105 +163,168 @@ export default function SearchTrains() {
           </div>
 
           <div>
-            <h2>Plan Your Journey</h2>
-            <p>Enter your travel details below</p>
+            <h2>Your Journey Details</h2>
+            <p>Review your selected travel information</p>
           </div>
         </div>
 
-        <form onSubmit={handleSearch} className="search-form">
+        {from && to && date && !editSearch ? (
 
-          <div className="search-field">
-            <label htmlFor="from">FROM</label>
+          <div className="selected-journey">
 
-            <div className="input-wrapper">
-              <MapPin size={19} />
-              <input
-                id="from"
-                type="text"
-                placeholder="Departure city"
-                value={from}
-                onChange={e => setFrom(e.target.value)}
-              />
+            <div className="journey-detail">
+              <MapPin size={22} />
+
+              <div>
+                <small>FROM</small>
+                <strong>{activeSearch.from}</strong>
+              </div>
             </div>
+
+            <div className="journey-arrow">
+              <ArrowRight size={23} />
+            </div>
+
+            <div className="journey-detail">
+              <MapPin size={22} />
+
+              <div>
+                <small>TO</small>
+                <strong>{activeSearch.to}</strong>
+              </div>
+            </div>
+
+            <div className="journey-detail">
+              <CalendarDays size={22} />
+
+              <div>
+                <small>JOURNEY DATE</small>
+                <strong>{activeSearch.date}</strong>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="modify-search-button"
+              onClick={() => setEditSearch(true)}
+            >
+              <Search size={16} />
+              Modify Search
+            </button>
+
           </div>
 
-          <button
-            type="button"
-            className="swap-button"
-            onClick={swapCities}
-            aria-label="Swap departure and destination"
-          >
-            <ArrowLeftRight size={20} />
-          </button>
+        ) : (
 
-          <div className="search-field">
-            <label htmlFor="to">TO</label>
+          <form onSubmit={handleSearch} className="search-form">
 
-            <div className="input-wrapper">
-              <MapPin size={19} />
-              <input
-                id="to"
-                type="text"
-                placeholder="Destination city"
-                value={to}
-                onChange={e => setTo(e.target.value)}
-              />
+            <div className="search-field">
+              <label htmlFor="from">FROM</label>
+
+              <div className="input-wrapper">
+                <MapPin size={19} />
+
+                <input
+                  id="from"
+                  type="text"
+                  placeholder="Departure city"
+                  value={searchFrom}
+                  onChange={e => setSearchFrom(e.target.value)}
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="search-field date-field">
-            <label htmlFor="date">JOURNEY DATE</label>
+            <button
+              type="button"
+              className="swap-button"
+              onClick={swapCities}
+              aria-label="Swap cities"
+            >
+              <ArrowLeftRight size={20} />
+            </button>
 
-            <div className="input-wrapper">
-              <CalendarDays size={19} />
-              <input
-                id="date"
-                type="date"
-                min={today}
-                value={date}
-                onChange={e => setDate(e.target.value)}
-              />
+            <div className="search-field">
+              <label htmlFor="to">TO</label>
+
+              <div className="input-wrapper">
+                <MapPin size={19} />
+
+                <input
+                  id="to"
+                  type="text"
+                  placeholder="Destination city"
+                  value={searchTo}
+                  onChange={e => setSearchTo(e.target.value)}
+                />
+              </div>
             </div>
-          </div>
 
-          <button type="submit" className="search-button">
-            <Search size={19} />
-            Search Trains
-            <ArrowRight size={18} />
-          </button>
+            <div className="search-field date-field">
+              <label htmlFor="date">JOURNEY DATE</label>
 
-        </form>
+              <div className="input-wrapper">
+                <CalendarDays size={19} />
+
+                <input
+                  id="date"
+                  type="date"
+                  min={today}
+                  value={searchDate}
+                  onChange={e => setSearchDate(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="search-button">
+              <Search size={18} />
+              Search Trains
+              <ArrowRight size={17} />
+            </button>
+
+          </form>
+
+        )}
 
         <div className="search-note">
-          <Clock size={15} />
-          Find your preferred train and plan ahead.
+          <ShieldCheck size={16} />
+          Quota: {quota} <span>|</span> Concession: {concession}
         </div>
 
       </section>
 
+      {/* Train Results */}
       {searched && (
+
         <section className="train-results">
 
           <div className="results-heading">
+
             <div>
+              <span className="results-tag">TRAIN AVAILABILITY</span>
               <h2>Available Trains</h2>
-              <p>
-                {from} <ArrowRight size={14} /> {to}
+
+              <p className="route-text">
+                {activeSearch.from}
+                <ArrowRight size={16} />
+                {activeSearch.to}
               </p>
             </div>
 
             <span className="results-count">
-              {results.length} trains found
+              {results.length} {results.length === 1 ? 'Train' : 'Trains'} Found
             </span>
+
           </div>
 
           {results.length > 0 ? (
+
             results.map(train => (
+
               <div className="train-result-card" key={train.number}>
 
                 <div className="train-info">
                   <div className="train-icon">
-                    <Train size={23} />
+                    <Train size={25} />
                   </div>
 
                   <div>
@@ -222,6 +334,7 @@ export default function SearchTrains() {
                 </div>
 
                 <div className="train-timing">
+
                   <div>
                     <h3>{train.departure}</h3>
                     <p>{train.from}</p>
@@ -236,19 +349,29 @@ export default function SearchTrains() {
                     <h3>{train.arrival}</h3>
                     <p>{train.to}</p>
                   </div>
+
                 </div>
 
                 <div className="train-price">
                   <h3>₹{train.price}</h3>
                   <p>Starting fare</p>
-                  <span><Armchair size={14} /> {train.seats} seats</span>
+
+                  <span>
+                    <Armchair size={15} />
+                    {train.seats} seats
+                  </span>
                 </div>
 
                 <button
                   className="book-button"
                   onClick={() =>
                     navigate('/book-ticket', {
-                      state: { train, date }
+                      state: {
+                        train,
+                        date: activeSearch.date,
+                        quota,
+                        concession
+                      }
                     })
                   }
                 >
@@ -257,16 +380,37 @@ export default function SearchTrains() {
                 </button>
 
               </div>
+
             ))
+
           ) : (
+
             <div className="no-results">
-              <Train size={38} />
-              <h3>No trains found</h3>
-              <p>Try another route. Available sample routes include Bangalore–Delhi, Bangalore–Chennai and Bangalore–Hyderabad.</p>
+
+              <div className="no-results-icon">
+                <Train size={35} />
+              </div>
+
+              <h3>No Trains Found</h3>
+
+              <p>
+                Sorry, no sample trains are currently available
+                for this route.
+              </p>
+
+              <button
+                className="modify-search-button"
+                onClick={() => setEditSearch(true)}
+              >
+                Modify Journey
+              </button>
+
             </div>
+
           )}
 
         </section>
+
       )}
 
     </main>
