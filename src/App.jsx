@@ -1,121 +1,102 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [date, setDate] = useState('')
+  const [searched, setSearched] = useState(false)
+
+  const trains = [
+    { number: '12627', name: 'Karnataka Express', from: 'Bangalore', to: 'Delhi', time: '19:20', arrival: '10:30' },
+    { number: '12007', name: 'Shatabdi Express', from: 'Bangalore', to: 'Chennai', time: '06:00', arrival: '11:00' },
+    { number: '12649', name: 'Sampark Kranti Express', from: 'Bangalore', to: 'Delhi', time: '20:00', arrival: '12:15' },
+  ]
+
+  const results = trains.filter(
+    (train) =>
+      train.from.toLowerCase() === from.trim().toLowerCase() &&
+      train.to.toLowerCase() === to.trim().toLowerCase()
+  )
+
+  function handleSearch(event) {
+    event.preventDefault()
+    setSearched(true)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div className="app">
+      <nav className="navbar">
+        <h2>🚆 RailConnect</h2>
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+          <a href="#home">Home</a>
+          <a href="#search">Book Tickets</a>
+          <a href="#about">About</a>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+      </nav>
+
+      <section className="hero" id="home">
+        <h1>Your Journey Begins Here</h1>
+        <p>Search trains and plan your next journey with RailConnect.</p>
+
+        <form className="search-box" id="search" onSubmit={handleSearch}>
+          <input
+            type="text"
+            placeholder="From (e.g. Bangalore)"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            required
+          />
+          <input
+            type="text"
+            placeholder="To (e.g. Delhi)"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            required
+          />
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            required
+          />
+          <button type="submit">Search Trains</button>
+        </form>
       </section>
 
-      <div className="ticks"></div>
+      {searched && (
+        <section className="results">
+          <h2>Available Trains</h2>
+          {results.length > 0 ? (
+            results.map((train) => (
+              <div className="train-card" key={train.number}>
+                <div>
+                  <h3>{train.name}</h3>
+                  <p>Train No: {train.number}</p>
+                </div>
+                <div>
+                  <strong>{train.time}</strong>
+                  <p>{train.from}</p>
+                </div>
+                <div>
+                  <strong>{train.arrival}</strong>
+                  <p>{train.to}</p>
+                </div>
+                <button onClick={() => alert('Booking feature coming soon!')}>
+                  Book Now
+                </button>
+              </div>
+            ))
+          ) : (
+            <p>No sample trains found. Try Bangalore to Delhi or Bangalore to Chennai.</p>
+          )}
+        </section>
+      )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <footer id="about">
+        <p>© 2026 RailConnect | Train Ticket Management System</p>
+      </footer>
+    </div>
   )
 }
 
