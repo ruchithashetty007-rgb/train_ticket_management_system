@@ -1,44 +1,56 @@
-function TrainCard({ train, onBook }) {
-  const trainName = train.name || train.train_name || "Express Train";
-  const trainNumber = train.number || train.train_number || "";
-  const source = train.from || train.source || "";
-  const destination = train.to || train.destination || "";
-  const departure = train.departure || train.departure_time || "08:00 AM";
-  const arrival = train.arrival || train.arrival_time || "02:30 PM";
-  const seats = train.seats ?? train.available_seats ?? 0;
-  const price = train.price ?? train.fare ?? 0;
+import { Train, Clock, MapPin, ArrowRight } from 'lucide-react'
 
-  const isSoldOut = seats <= 0;
+export default function TrainCard({ train, onBook }) {
+  if (!train) return null
 
   return (
     <div className="train-card">
-      <div>
-        <h3>
-          {trainName} {trainNumber && `(${trainNumber})`}
-        </h3>
-        <p>
-          <strong>Route:</strong> {source} → {destination}
-        </p>
-        <p>
-          <strong>Timing:</strong> {departure} – {arrival}
-        </p>
-        <p>
-          <strong>Available Seats:</strong>{" "}
-          {isSoldOut ? "Sold Out" : `${seats} seats`} | <strong>Fare:</strong>{" "}
-          ₹{price}
-        </p>
+      <div className="train-card-header">
+        <div className="train-icon">
+          <Train size={24} />
+        </div>
+
+        <div>
+          <h3>{train.name}</h3>
+          <p>Train No: {train.number}</p>
+        </div>
+      </div>
+
+      <div className="train-route">
+        <div className="station">
+          <h2>{train.time}</h2>
+          <p>{train.from}</p>
+        </div>
+
+        <div className="route-line">
+          <span></span>
+          <ArrowRight size={18} />
+        </div>
+
+        <div className="station">
+          <h2>{train.arrival}</h2>
+          <p>{train.to}</p>
+        </div>
+      </div>
+
+      <div className="train-details">
+        <span>
+          <Clock size={16} />
+          Departure – {train.time}
+        </span>
+
+        <span>
+          <MapPin size={16} />
+          {train.from} to {train.to}
+        </span>
       </div>
 
       <button
-        type="button"
-        onClick={() => onBook && onBook(train)}
-        disabled={isSoldOut}
-        style={isSoldOut ? { background: "#999", cursor: "not-allowed" } : {}}
+        className="book-button"
+        onClick={() => onBook?.(train)}
       >
-        {isSoldOut ? "Full" : "Book Ticket"}
+        Book Ticket
       </button>
     </div>
-  );
+  )
 }
-
-export default TrainCard;

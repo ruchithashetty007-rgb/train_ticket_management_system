@@ -1,102 +1,93 @@
-import { useState } from 'react'
+import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { Train, Home, Search, Ticket, User, LogIn, LogOut, LayoutDashboard } from 'lucide-react'
+
+import { useAuth } from './context/AuthContext'
+
+import HomePage from './pages/Home'
+import SearchTrains from './pages/SearchTrains'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import BookTicket from './pages/BookTicket'
+import MyBookings from './pages/MyBookings'
+import TicketPage from './pages/Ticket'
+import AdminDashboard from './pages/AdminDashboard'
+
 import './App.css'
 
-function App() {
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
-  const [date, setDate] = useState('')
-  const [searched, setSearched] = useState(false)
-
-  const trains = [
-    { number: '12627', name: 'Karnataka Express', from: 'Bangalore', to: 'Delhi', time: '19:20', arrival: '10:30' },
-    { number: '12007', name: 'Shatabdi Express', from: 'Bangalore', to: 'Chennai', time: '06:00', arrival: '11:00' },
-    { number: '12649', name: 'Sampark Kranti Express', from: 'Bangalore', to: 'Delhi', time: '20:00', arrival: '12:15' },
-  ]
-
-  const results = trains.filter(
-    (train) =>
-      train.from.toLowerCase() === from.trim().toLowerCase() &&
-      train.to.toLowerCase() === to.trim().toLowerCase()
-  )
-
-  function handleSearch(event) {
-    event.preventDefault()
-    setSearched(true)
-  }
+function Navbar() {
+  const { user, logout } = useAuth()
 
   return (
-    <div className="app">
-      <nav className="navbar">
-        <h2>🚆 RailConnect</h2>
-        <div>
-          <a href="#home">Home</a>
-          <a href="#search">Book Tickets</a>
-          <a href="#about">About</a>
-        </div>
-      </nav>
+    <nav className="navbar">
+      <NavLink to="/" className="logo">
+        <Train size={28} />
+        <span>RailEase</span>
+      </NavLink>
 
-      <section className="hero" id="home">
-        <h1>Your Journey Begins Here</h1>
-        <p>Search trains and plan your next journey with RailConnect.</p>
+      <div className="navbar-links">
+        <NavLink to="/">
+          <Home size={17} /> Home
+        </NavLink>
 
-        <form className="search-box" id="search" onSubmit={handleSearch}>
-          <input
-            type="text"
-            placeholder="From (e.g. Bangalore)"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            required
-          />
-          <input
-            type="text"
-            placeholder="To (e.g. Delhi)"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            required
-          />
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            required
-          />
-          <button type="submit">Search Trains</button>
-        </form>
-      </section>
+        <NavLink to="/search">
+          <Search size={17} /> Search Trains
+        </NavLink>
 
-      {searched && (
-        <section className="results">
-          <h2>Available Trains</h2>
-          {results.length > 0 ? (
-            results.map((train) => (
-              <div className="train-card" key={train.number}>
-                <div>
-                  <h3>{train.name}</h3>
-                  <p>Train No: {train.number}</p>
-                </div>
-                <div>
-                  <strong>{train.time}</strong>
-                  <p>{train.from}</p>
-                </div>
-                <div>
-                  <strong>{train.arrival}</strong>
-                  <p>{train.to}</p>
-                </div>
-                <button onClick={() => alert('Booking feature coming soon!')}>
-                  Book Now
-                </button>
-              </div>
-            ))
-          ) : (
-            <p>No sample trains found. Try Bangalore to Delhi or Bangalore to Chennai.</p>
-          )}
-        </section>
-      )}
+        <NavLink to="/my-bookings">
+          <Ticket size={17} /> My Bookings
+        </NavLink>
 
-      <footer id="about">
-        <p>© 2026 RailConnect | Train Ticket Management System</p>
-      </footer>
-    </div>
+        <NavLink to="/admin">
+          <LayoutDashboard size={17} /> Admin
+        </NavLink>
+
+        {user ? (
+          <button className="nav-button" onClick={logout}>
+            <LogOut size={17} /> Logout
+          </button>
+        ) : (
+          <>
+            <NavLink to="/login">
+              <LogIn size={17} /> Login
+            </NavLink>
+
+            <NavLink to="/register" className="register-link">
+              <User size={17} /> Register
+            </NavLink>
+          </>
+        )}
+      </div>
+    </nav>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <div className="app">
+        <Navbar />
+
+        <main>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/search" element={<SearchTrains />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/book-ticket" element={<BookTicket />} />
+            <Route path="/my-bookings" element={<MyBookings />} />
+            <Route path="/ticket" element={<TicketPage />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </main>
+
+        <footer className="footer">
+          <p>© 2026 RailEase | Train Ticket Management System</p>
+          <p>Travel Smart. Travel Easy.</p>
+        </footer>
+      </div>
+    </BrowserRouter>
   )
 }
 

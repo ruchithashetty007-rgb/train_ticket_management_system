@@ -1,0 +1,398 @@
+.search-page {
+  min-height: calc(100vh - 145px);
+  padding: 55px 7% 80px;
+  background: #f4f7fc;
+}
+
+/* Heading */
+
+.search-heading {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.heading-tag {
+  display: inline-block;
+  color: #f59e0b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.search-heading h1 {
+  color: #12345a;
+  font-size: 38px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.search-heading h1 span {
+  color: #f59e0b;
+}
+
+.search-heading p {
+  color: #718096;
+  font-size: 15px;
+}
+
+/* Search Box */
+
+.search-box {
+  max-width: 1100px;
+  margin: auto;
+  padding: 32px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 10px 35px rgba(20, 45, 80, 0.08);
+}
+
+.search-box-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.search-title-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  background: #fff5df;
+  border-radius: 12px;
+}
+
+.search-box-title h2 {
+  color: #12345a;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.search-box-title p {
+  color: #8a96a8;
+  font-size: 13px;
+}
+
+/* Form */
+
+.search-form {
+  display: grid;
+  grid-template-columns: 1fr 45px 1fr 1fr auto;
+  align-items: end;
+  gap: 15px;
+}
+
+.search-field label {
+  display: block;
+  color: #34445b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  margin-bottom: 10px;
+}
+
+.input-wrapper {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  background: #fff;
+  color: #f59e0b;
+  transition: 0.2s;
+}
+
+.input-wrapper:focus-within {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+}
+
+.input-wrapper input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #26364c;
+  font-size: 14px;
+}
+
+.input-wrapper input::placeholder {
+  color: #9aa5b5;
+}
+
+.swap-button {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #f5d79c;
+  border-radius: 50%;
+  color: #e99408;
+  background: #fff8e9;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.swap-button:hover {
+  background: #f59e0b;
+  color: white;
+  transform: rotate(180deg);
+}
+
+.search-button {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  background: #f59e0b;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.search-button:hover {
+  background: #e58b00;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(245, 158, 11, 0.25);
+}
+
+.search-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 22px;
+  color: #8a96a8;
+  font-size: 12px;
+}
+
+/* Results */
+
+.train-results {
+  max-width: 1100px;
+  margin: 45px auto 0;
+}
+
+.results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.results-heading h2 {
+  color: #12345a;
+  font-size: 23px;
+}
+
+.results-heading p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #718096;
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+.results-count {
+  padding: 9px 14px;
+  background: #fff3dc;
+  color: #d88700;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.train-result-card {
+  display: grid;
+  grid-template-columns: 1.2fr 1.5fr 0.8fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  margin-bottom: 15px;
+  background: white;
+  border: 1px solid #e9edf3;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(20, 45, 80, 0.04);
+  transition: 0.2s;
+}
+
+.train-result-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(20, 45, 80, 0.09);
+}
+
+.train-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.train-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff5df;
+  color: #f59e0b;
+  border-radius: 12px;
+}
+
+.train-info h3 {
+  color: #173657;
+  font-size: 15px;
+}
+
+.train-info p,
+.train-timing p,
+.train-price p {
+  color: #8995a5;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.train-timing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: center;
+}
+
+.train-timing h3 {
+  color: #173657;
+  font-size: 17px;
+}
+
+.duration {
+  flex: 1;
+  color: #8995a5;
+  font-size: 11px;
+}
+
+.duration-line {
+  height: 2px;
+  margin-top: 8px;
+  background: #e5a32d;
+}
+
+.train-price h3 {
+  color: #173657;
+  font-size: 20px;
+}
+
+.train-price span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  color: #23976b;
+  font-size: 12px;
+}
+
+.book-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 17px;
+  border: none;
+  border-radius: 8px;
+  background: #12345a;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.book-button:hover {
+  background: #f59e0b;
+}
+
+.no-results {
+  padding: 45px 20px;
+  text-align: center;
+  background: white;
+  border-radius: 15px;
+  color: #8995a5;
+}
+
+.no-results h3 {
+  margin: 12px 0 8px;
+  color: #173657;
+}
+
+.no-results p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 900px) {
+  .search-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .swap-button {
+    display: none;
+  }
+
+  .search-button {
+    width: 100%;
+  }
+
+  .train-result-card {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .search-page {
+    padding: 35px 5% 55px;
+  }
+
+  .search-heading h1 {
+    font-size: 30px;
+  }
+
+  .search-box {
+    padding: 22px 17px;
+  }
+
+  .search-form {
+    grid-template-columns: 1fr;
+  }
+
+  .train-result-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .train-timing {
+    justify-content: space-around;
+  }
+
+  .book-button {
+    justify-content: center;
+  }
+
+  .results-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

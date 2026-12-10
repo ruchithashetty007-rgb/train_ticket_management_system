@@ -1,0 +1,370 @@
+
+.home-page {
+  background: #f4f7fc;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Travel Advisory */
+.travel-advisory {
+  background: #ffbd69;
+  color: #633b0c;
+  padding: 10px 5%;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.travel-advisory span {
+  font-weight: 800;
+  margin-right: 5px;
+}
+
+/* Hero Section */
+.home-hero {
+  min-height: 600px;
+  position: relative;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255,255,255,.96) 0%,
+      rgba(255,255,255,.85) 40%,
+      rgba(255,255,255,.15) 100%
+    ),
+    url('https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=1800&auto=format&fit=crop')
+    center 45% / cover no-repeat;
+
+  display: flex;
+  align-items: center;
+  padding: 55px 7%;
+  box-sizing: border-box;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(244,247,252,.15),
+    transparent 50%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1250px;
+  margin: auto;
+}
+
+/* Hero Text */
+.hero-text {
+  margin-bottom: 38px;
+  max-width: 550px;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d98508;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  margin-bottom: 17px;
+}
+
+.hero-text h1 {
+  color: #102f54;
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.12;
+  font-weight: 800;
+  margin: 0 0 15px;
+}
+
+.hero-text h1 span {
+  color: #f5a623;
+}
+
+.hero-text p {
+  color: #5c6b80;
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 450px;
+}
+
+/* Booking Panel */
+.booking-panel {
+  width: 100%;
+  max-width: 1100px;
+  box-sizing: border-box;
+  background: rgba(255,255,255,.97);
+  padding: 30px;
+  border-radius: 17px;
+  box-shadow: 0 12px 40px rgba(17,42,75,.15);
+  border: 1px solid rgba(255,255,255,.8);
+}
+
+.booking-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.booking-icon {
+  width: 47px;
+  height: 47px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #e98c12;
+  background: #fff3df;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.booking-heading h2 {
+  color: #173657;
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+
+.booking-heading p {
+  color: #8995a5;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Booking Form - Three Columns */
+.booking-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 20px;
+}
+
+.booking-input {
+  min-width: 0;
+  width: 100%;
+}
+
+.booking-input label {
+  display: block;
+  color: #44546a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  margin-bottom: 9px;
+}
+
+.booking-input-box {
+  height: 54px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  background: white;
+  border: 1px solid #e1e7ef;
+  border-radius: 9px;
+  color: #e99825;
+  transition: .2s;
+}
+
+.booking-input-box:focus-within {
+  border-color: #e99825;
+  box-shadow: 0 0 0 3px rgba(233,152,37,.12);
+}
+
+.booking-input-box input,
+.booking-input-box select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  border: none;
+  background: transparent;
+  color: #30445d;
+  font-size: 13px;
+}
+
+.booking-input-box select {
+  cursor: pointer;
+}
+
+.home-swap-button {
+  display: none;
+}
+
+/* Search Button */
+.home-search-button {
+  height: 54px;
+  width: 100%;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  white-space: nowrap;
+  border: none;
+  border-radius: 9px;
+  background: #123e8c;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.home-search-button:hover {
+  background: #e98c12;
+  transform: translateY(-2px);
+}
+
+.booking-footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 19px;
+  color: #8793a4;
+  font-size: 11px;
+}
+
+/* Quick Services */
+.quick-services {
+  max-width: 1250px;
+  margin: auto;
+  padding: 65px 7%;
+  box-sizing: border-box;
+}
+
+.services-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.services-heading span {
+  color: #e9951c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.services-heading h2 {
+  color: #153657;
+  font-size: 25px;
+  margin-top: 9px;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.service-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e9edf3;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(17,42,75,.09);
+  border-color: #f2c77d;
+}
+
+.service-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #fff3df;
+  color: #e9951c;
+}
+
+.service-card h3 {
+  color: #153657;
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+
+.service-card p {
+  color: #8995a5;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .booking-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .home-search-button {
+    width: 100%;
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .travel-advisory {
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  .home-hero {
+    padding: 40px 5%;
+    min-height: auto;
+    background-position: center;
+  }
+
+  .hero-text {
+    margin-bottom: 28px;
+  }
+
+  .hero-text h1 {
+    font-size: 39px;
+  }
+
+  .hero-text p {
+    font-size: 13px;
+  }
+
+  .booking-panel {
+    padding: 22px 17px;
+  }
+
+  .booking-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-services {
+    padding: 45px 5%;
+  }
+
+  .services-heading h2 {
+    font-size: 21px;
+  }
+}
