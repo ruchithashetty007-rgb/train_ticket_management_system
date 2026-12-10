@@ -1,17 +1,20 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { User, Mail, Lock, Train } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 export default function Register() {
   const navigate = useNavigate()
+  const { register } = useAuth()
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleRegister(e) {
+  async function handleRegister(e) {
     e.preventDefault()
     setError('')
 
@@ -25,16 +28,28 @@ export default function Register() {
       return
     }
 
-    const savedUser = {
-      name,
-      email,
-      password
+    try {
+      setLoading(true)
+
+      const data = await register(
+        email,
+        password,
+        name,
+        ''
+      )
+
+      if (data.user && !data.session) {
+        alert('Registration successful! Please verify your email, then login.')
+      } else {
+        alert('Registration successful! You can now login.')
+      }
+
+      navigate('/login')
+    } catch (err) {
+      setError(err.message || 'Registration failed. Please try again.')
+    } finally {
+      setLoading(false)
     }
-
-    localStorage.setItem('registeredUser', JSON.stringify(savedUser))
-
-    alert('Registration successful! Please login.')
-    navigate('/login')
   }
 
   return (
@@ -100,8 +115,12 @@ export default function Register() {
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit" className="auth-button">
-            Create Account
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={loading}
+          >
+            {loading ? 'Creating Account...' : 'Create Account'}
           </button>
 
         </form>
