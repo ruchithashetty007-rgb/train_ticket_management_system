@@ -10,24 +10,22 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault()
     setError('')
+    setLoading(true)
 
-    const savedUser = JSON.parse(localStorage.getItem('registeredUser') || 'null')
-
-    if (!savedUser || savedUser.email !== email || savedUser.password !== password) {
-      setError('Invalid email or password. Please register first.')
-      return
+    try {
+      await login(email.trim(), password)
+      navigate('/')
+    } catch (err) {
+      console.error('Login error:', err)
+      setError(err.message || 'Invalid email or password.')
+    } finally {
+      setLoading(false)
     }
-
-    login({
-      name: savedUser.name,
-      email: savedUser.email
-    })
-
-    navigate('/')
   }
 
   return (
@@ -67,10 +65,18 @@ export default function Login() {
             />
           </div>
 
-          {error && <p className="auth-error">{error}</p>}
+          {error && (
+            <p className="auth-error">
+              {error}
+            </p>
+          )}
 
-          <button type="submit" className="auth-button">
-            Login
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={loading}
+          >
+            {loading ? 'Logging in...' : 'Login'}
           </button>
 
         </form>

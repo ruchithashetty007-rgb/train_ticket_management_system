@@ -1,65 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   Search,
   ArrowLeftRight,
   MapPin,
   CalendarDays,
-  Clock,
   Train,
   ArrowRight,
   Armchair,
   ShieldCheck
 } from 'lucide-react'
 
+import { supabase } from '../lib/supabaseClient'
 import './SearchTrains.css'
-
-const trainData = [
-  {
-    number: '12627',
-    name: 'Karnataka Express',
-    from: 'Bangalore',
-    to: 'Delhi',
-    departure: '19:20',
-    arrival: '10:30',
-    duration: '15h 10m',
-    price: 850,
-    seats: 45
-  },
-  {
-    number: '12007',
-    name: 'Shatabdi Express',
-    from: 'Bangalore',
-    to: 'Chennai',
-    departure: '06:00',
-    arrival: '11:00',
-    duration: '5h 00m',
-    price: 650,
-    seats: 32
-  },
-  {
-    number: '12649',
-    name: 'Sampark Kranti Express',
-    from: 'Bangalore',
-    to: 'Delhi',
-    departure: '20:00',
-    arrival: '12:15',
-    duration: '16h 15m',
-    price: 900,
-    seats: 28
-  },
-  {
-    number: '12785',
-    name: 'Kacheguda Express',
-    from: 'Bangalore',
-    to: 'Hyderabad',
-    departure: '18:30',
-    arrival: '06:15',
-    duration: '11h 45m',
-    price: 550,
-    seats: 40
-  }
-]
 
 export default function SearchTrains() {
   const location = useLocation()
@@ -72,6 +25,10 @@ export default function SearchTrains() {
     quota = 'General',
     concession = 'None'
   } = location.state || {}
+
+  const [trains, setTrains] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   const [editSearch, setEditSearch] = useState(false)
 
@@ -91,12 +48,70 @@ export default function SearchTrains() {
 
   const today = new Date().toLocaleDateString('en-CA')
 
-  const results = trainData.filter(
+  // Fetch trains from Supabase
+  useEffect(() => {
+    let isMounted = true
+
+    async function fetchTrains() {
+      setLoading(true)
+      setError('')
+
+      const { data, error } = await supabase
+        .from('trains')
+        .select('*')
+        .eq('active', true)
+        .order('departure_time', { ascending: true })
+
+      if (!isMounted) return
+
+      if (error) {
+        console.error('Supabase Error Details:', {
+          message: error.message,
+          status: error.status,
+          code: error.code,
+          details: error.details,
+          hint: error.hint
+        })
+
+        setError(error.message || 'Unable to load trains.')
+        setTrains([])
+      } else {
+        const formattedTrains = data.map(train => ({
+          id: train.id,
+          number: train.train_number,
+          name: train.train_name,
+          from: train.source_city,
+          to: train.destination_city,
+          departure: train.departure_time?.slice(0, 5),
+          arrival: train.arrival_time?.slice(0, 5),
+          duration: train.duration,
+          price: train.fare,
+          seats: train.available_seats
+        }))
+
+        setTrains(formattedTrains)
+      }
+
+      setLoading(false)
+    }
+
+    fetchTrains()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  // Filter trains
+  const results = trains.filter(
     train =>
-      train.from.toLowerCase() === activeSearch.from.trim().toLowerCase() &&
-      train.to.toLowerCase() === activeSearch.to.trim().toLowerCase()
+      train.from?.trim().toLowerCase() ===
+        activeSearch.from.trim().toLowerCase() &&
+      train.to?.trim().toLowerCase() ===
+        activeSearch.to.trim().toLowerCase()
   )
 
+  // Search trains
   function handleSearch(event) {
     event.preventDefault()
 
@@ -110,9 +125,14 @@ export default function SearchTrains() {
       return
     }
 
+    if (searchDate < today) {
+      alert('Please select today or a future date.')
+      return
+    }
+
     const newSearch = {
-      from: searchFrom,
-      to: searchTo,
+      from: searchFrom.trim(),
+      to: searchTo.trim(),
       date: searchDate
     }
 
@@ -130,6 +150,7 @@ export default function SearchTrains() {
     })
   }
 
+  // Swap cities
   function swapCities() {
     setSearchFrom(searchTo)
     setSearchTo(searchFrom)
@@ -138,7 +159,6 @@ export default function SearchTrains() {
   return (
     <main className="search-page">
 
-      {/* Heading */}
       <section className="search-heading">
         <span className="heading-tag">
           <ShieldCheck size={15} />
@@ -154,7 +174,6 @@ export default function SearchTrains() {
         </p>
       </section>
 
-      {/* Journey Details */}
       <section className="search-box">
 
         <div className="search-box-title">
@@ -174,7 +193,6 @@ export default function SearchTrains() {
 
             <div className="journey-detail">
               <MapPin size={22} />
-
               <div>
                 <small>FROM</small>
                 <strong>{activeSearch.from}</strong>
@@ -187,7 +205,6 @@ export default function SearchTrains() {
 
             <div className="journey-detail">
               <MapPin size={22} />
-
               <div>
                 <small>TO</small>
                 <strong>{activeSearch.to}</strong>
@@ -196,7 +213,6 @@ export default function SearchTrains() {
 
             <div className="journey-detail">
               <CalendarDays size={22} />
-
               <div>
                 <small>JOURNEY DATE</small>
                 <strong>{activeSearch.date}</strong>
@@ -223,13 +239,13 @@ export default function SearchTrains() {
 
               <div className="input-wrapper">
                 <MapPin size={19} />
-
                 <input
                   id="from"
                   type="text"
                   placeholder="Departure city"
                   value={searchFrom}
                   onChange={e => setSearchFrom(e.target.value)}
+                  required
                 />
               </div>
             </div>
@@ -248,13 +264,13 @@ export default function SearchTrains() {
 
               <div className="input-wrapper">
                 <MapPin size={19} />
-
                 <input
                   id="to"
                   type="text"
                   placeholder="Destination city"
                   value={searchTo}
                   onChange={e => setSearchTo(e.target.value)}
+                  required
                 />
               </div>
             </div>
@@ -264,13 +280,13 @@ export default function SearchTrains() {
 
               <div className="input-wrapper">
                 <CalendarDays size={19} />
-
                 <input
                   id="date"
                   type="date"
                   min={today}
                   value={searchDate}
                   onChange={e => setSearchDate(e.target.value)}
+                  required
                 />
               </div>
             </div>
@@ -292,7 +308,6 @@ export default function SearchTrains() {
 
       </section>
 
-      {/* Train Results */}
       {searched && (
 
         <section className="train-results">
@@ -310,17 +325,30 @@ export default function SearchTrains() {
               </p>
             </div>
 
-            <span className="results-count">
-              {results.length} {results.length === 1 ? 'Train' : 'Trains'} Found
-            </span>
+            {!loading && !error && (
+              <span className="results-count">
+                {results.length} {results.length === 1 ? 'Train' : 'Trains'} Found
+              </span>
+            )}
 
           </div>
 
-          {results.length > 0 ? (
+          {loading ? (
+
+            <p className="no-results">Loading trains...</p>
+
+          ) : error ? (
+
+            <div className="no-results">
+              <h3>Unable to Load Trains</h3>
+              <p>{error}</p>
+            </div>
+
+          ) : results.length > 0 ? (
 
             results.map(train => (
 
-              <div className="train-result-card" key={train.number}>
+              <div className="train-result-card" key={train.id}>
 
                 <div className="train-info">
                   <div className="train-icon">
@@ -353,7 +381,7 @@ export default function SearchTrains() {
                 </div>
 
                 <div className="train-price">
-                  <h3>₹{train.price}</h3>
+                  <h3>₹{Number(train.price).toFixed(2)}</h3>
                   <p>Starting fare</p>
 
                   <span>
@@ -364,6 +392,7 @@ export default function SearchTrains() {
 
                 <button
                   className="book-button"
+                  disabled={Number(train.seats) <= 0}
                   onClick={() =>
                     navigate('/book-ticket', {
                       state: {
@@ -375,7 +404,7 @@ export default function SearchTrains() {
                     })
                   }
                 >
-                  Book Now
+                  {Number(train.seats) > 0 ? 'Book Now' : 'Sold Out'}
                   <ArrowRight size={16} />
                 </button>
 
@@ -394,8 +423,7 @@ export default function SearchTrains() {
               <h3>No Trains Found</h3>
 
               <p>
-                Sorry, no sample trains are currently available
-                for this route.
+                Sorry, no trains are currently available for this route.
               </p>
 
               <button

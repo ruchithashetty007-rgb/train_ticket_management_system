@@ -127,7 +127,7 @@ function App() {
               }
             />
 
-            <Route path="*" element={<HomePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
 

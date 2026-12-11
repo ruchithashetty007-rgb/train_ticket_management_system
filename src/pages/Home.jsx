@@ -22,7 +22,8 @@ export default function Home() {
   const [quota, setQuota] = useState('General')
   const [concession, setConcession] = useState('None')
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = new Date()
+  .toLocaleDateString('en-CA')
 
   const handleSearch = (e) => {
     e.preventDefault()

@@ -7,28 +7,45 @@ import {
 
 import { supabase } from '../lib/supabaseClient'
 
-const AuthContext = createContext()
+const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Get existing session
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (error) console.error(error)
-      setUser(data?.session?.user ?? null)
-      setLoading(false)
-    })
+    let mounted = true
 
-    // Listen for login and logout changes
+    const initializeAuth = async () => {
+      const { data, error } = await supabase.auth.getSession()
+
+      if (error) {
+        console.error('Session error:', error)
+      }
+
+      if (mounted) {
+        setUser(data?.session?.user ?? null)
+        setLoading(false)
+      }
+    }
+
+    initializeAuth()
+
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-    })
+    } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (mounted) {
+          setUser(session?.user ?? null)
+          setLoading(false)
+        }
+      }
+    )
 
-    return () => subscription.unsubscribe()
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
   }, [])
 
   // Register
@@ -85,5 +102,13 @@ export function AuthProvider({ children }) {
 }
 
 export function useAuth() {
-  return useContext(AuthContext)
+  const context = useContext(AuthContext)
+
+  if (!context) {
+    throw new Error(
+      'useAuth must be used inside AuthProvider'
+    )
+  }
+
+  return context
 }
