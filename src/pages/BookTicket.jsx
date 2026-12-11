@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { User, Phone, Mail, Ticket, Train } from 'lucide-react'
+import { supabase } from '../lib/supabaseClient'
+import { useAuth } from '../context/AuthContext'
 
 export default function BookTicket() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   const train = location.state?.train
   const date = location.state?.date || ''
@@ -13,9 +16,13 @@ export default function BookTicket() {
     name: '',
     age: '',
     gender: '',
-    email: '',
+    email: user?.email || '',
     phone: ''
   })
+
+  const [seatClass, setSeatClass] = useState('Sleeper')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
   if (!train) {
     return (
@@ -35,36 +42,62 @@ export default function BookTicket() {
     })
   }
 
-  function handleBooking(e) {
+  async function handleBooking(e) {
     e.preventDefault()
+    setError('')
 
-    const booking = {
-      id: Date.now(),
-      passenger,
-      train,
-      date,
-      bookingDate: new Date().toLocaleDateString(),
-      status: 'Confirmed'
+    if (!user) {
+      setError('Please login before booking.')
+      return
     }
 
-    const existingBookings = JSON.parse(
-      localStorage.getItem('bookings') || '[]'
-    )
+    if (!train.id) {
+      setError('Train ID is missing. Please search again.')
+      return
+    }
 
-    existingBookings.push(booking)
+    setLoading(true)
 
-    localStorage.setItem('bookings', JSON.stringify(existingBookings))
+    try {
+      const bookingData = {
+        user_id: user.id,
+        train_id: train.id,
+        passenger_name: passenger.name.trim(),
+        passenger_age: Number(passenger.age),
+        passenger_gender: passenger.gender,
+        passenger_email: passenger.email.trim(),
+        passenger_phone: passenger.phone.trim(),
+        source_city: train.from,
+        destination_city: train.to,
+        journey_date: date,
+        seat_class: seatClass,
+        total_fare: Number(train.price),
+        booking_status: 'Confirmed'
+      }
 
-    navigate('/ticket', {
-      state: { booking }
-    })
+      const { data, error } = await supabase
+        .from('bookings')
+        .insert([bookingData])
+        .select()
+        .single()
+
+      if (error) throw error
+
+      navigate('/ticket', {
+        state: { booking: data, train }
+      })
+
+    } catch (err) {
+      console.error('Booking error:', err)
+      setError(err.message || 'Unable to complete booking.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <div className="booking-page">
-
       <div className="booking-card">
-
         <h1>Book Your Ticket</h1>
         <p>Enter passenger details to continue.</p>
 
@@ -81,7 +114,6 @@ export default function BookTicket() {
         </div>
 
         <form onSubmit={handleBooking}>
-
           <label>Passenger Name</label>
           <div className="input-box">
             <User size={18} />
@@ -96,16 +128,18 @@ export default function BookTicket() {
           </div>
 
           <label>Age</label>
-          <input
-            type="number"
-            name="age"
-            placeholder="Enter age"
-            min="1"
-            max="120"
-            value={passenger.age}
-            onChange={handleChange}
-            required
-          />
+          <div className="input-box">
+            <input
+              type="number"
+              name="age"
+              placeholder="Enter age"
+              min="1"
+              max="120"
+              value={passenger.age}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
           <label>Gender</label>
           <select
@@ -139,21 +173,37 @@ export default function BookTicket() {
             <input
               type="tel"
               name="phone"
-              placeholder="Enter 10-digit phone number"
-              pattern="[0-9]{10}"
+              placeholder="Enter phone number"
               value={passenger.phone}
               onChange={handleChange}
               required
             />
           </div>
 
-          <button type="submit" className="auth-button">
+          <label>Seat Class</label>
+          <select
+            value={seatClass}
+            onChange={e => setSeatClass(e.target.value)}
+          >
+            <option value="Sleeper">Sleeper</option>
+            <option value="AC 3 Tier">AC 3 Tier</option>
+            <option value="AC 2 Tier">AC 2 Tier</option>
+            <option value="AC First Class">AC First Class</option>
+          </select>
+
+          {error && (
+            <p className="auth-error">{error}</p>
+          )}
+
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={loading}
+          >
             <Ticket size={18} />
-            Confirm Booking
+            {loading ? 'Booking...' : 'Confirm Booking'}
           </button>
-
         </form>
-
       </div>
     </div>
   )

@@ -1,11 +1,12 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Train, Ticket, User, Calendar, MapPin, Download } from 'lucide-react'
+import { Train, Ticket, User, Calendar, Download } from 'lucide-react'
 
 export default function TicketPage() {
   const location = useLocation()
   const navigate = useNavigate()
 
   const booking = location.state?.booking
+  const train = location.state?.train
 
   if (!booking) {
     return (
@@ -24,7 +25,6 @@ export default function TicketPage() {
 
   return (
     <div className="ticket-page">
-
       <div className="ticket-card">
 
         <div className="ticket-header">
@@ -37,8 +37,12 @@ export default function TicketPage() {
 
         <div className="ticket-success">
           <Ticket size={35} />
-          <h2>Booking Confirmed!</h2>
-          <p>Your ticket has been successfully booked.</p>
+          <h2>
+            {booking.booking_status === 'Cancelled'
+              ? 'Booking Cancelled'
+              : 'Booking Confirmed!'}
+          </h2>
+          <p>Your booking details are displayed below.</p>
         </div>
 
         <div className="ticket-number">
@@ -49,28 +53,70 @@ export default function TicketPage() {
         <div className="ticket-section">
           <h3>Train Details</h3>
 
-          <p><strong>Train:</strong> {booking.train.name}</p>
-          <p><strong>Train Number:</strong> {booking.train.number}</p>
-          <p><strong>From:</strong> {booking.train.from}</p>
-          <p><strong>To:</strong> {booking.train.to}</p>
-          <p><strong>Departure:</strong> {booking.train.departure}</p>
-          <p><strong>Arrival:</strong> {booking.train.arrival}</p>
-          <p><strong>Journey Date:</strong> {booking.date}</p>
+          <p>
+            <strong>Train:</strong>{' '}
+            {train?.name || train?.train_name || 'Train'}
+          </p>
+
+          <p>
+            <strong>Train Number:</strong>{' '}
+            {train?.number || train?.train_number || 'N/A'}
+          </p>
+
+          <p>
+            <strong>From:</strong> {booking.source_city}
+          </p>
+
+          <p>
+            <strong>To:</strong> {booking.destination_city}
+          </p>
+
+          <p>
+            <strong>Departure:</strong>{' '}
+            {train?.departure || train?.departure_time || 'N/A'}
+          </p>
+
+          <p>
+            <strong>Arrival:</strong>{' '}
+            {train?.arrival || train?.arrival_time || 'N/A'}
+          </p>
+
+          <p>
+            <strong>Journey Date:</strong> {booking.journey_date}
+          </p>
+
+          <p>
+            <strong>Seat Class:</strong> {booking.seat_class}
+          </p>
         </div>
 
         <div className="ticket-section">
           <h3>Passenger Details</h3>
 
-          <p><strong>Name:</strong> {booking.passenger.name}</p>
-          <p><strong>Age:</strong> {booking.passenger.age}</p>
-          <p><strong>Gender:</strong> {booking.passenger.gender}</p>
-          <p><strong>Email:</strong> {booking.passenger.email}</p>
-          <p><strong>Phone:</strong> {booking.passenger.phone}</p>
+          <p>
+            <strong>Name:</strong> {booking.passenger_name}
+          </p>
+
+          <p>
+            <strong>Age:</strong> {booking.passenger_age}
+          </p>
+
+          <p>
+            <strong>Gender:</strong> {booking.passenger_gender}
+          </p>
+
+          <p>
+            <strong>Email:</strong> {booking.passenger_email}
+          </p>
+
+          <p>
+            <strong>Phone:</strong> {booking.passenger_phone}
+          </p>
         </div>
 
         <div className="ticket-total">
           <span>Total Amount</span>
-          <h2>₹{booking.train.price}</h2>
+          <h2>₹{booking.total_fare}</h2>
         </div>
 
         <div className="ticket-actions">
@@ -90,7 +136,6 @@ export default function TicketPage() {
         </p>
 
       </div>
-
     </div>
   )
 }

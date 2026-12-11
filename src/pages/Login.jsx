@@ -1,10 +1,17 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  useNavigate,
+  useLocation
+} from 'react-router-dom'
+
 import { Mail, Lock, Train } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+
   const { login } = useAuth()
 
   const [email, setEmail] = useState('')
@@ -14,12 +21,30 @@ export default function Login() {
 
   async function handleLogin(e) {
     e.preventDefault()
+
     setError('')
     setLoading(true)
 
     try {
       await login(email.trim(), password)
-      navigate('/')
+
+      // Return the user to the page they originally wanted
+      const previousPage = location.state?.from
+
+      if (previousPage) {
+        navigate(
+          previousPage.pathname +
+          (previousPage.search || '') +
+          (previousPage.hash || ''),
+          {
+            state: previousPage.state,
+            replace: true
+          }
+        )
+      } else {
+        navigate('/', { replace: true })
+      }
+
     } catch (err) {
       console.error('Login error:', err)
       setError(err.message || 'Invalid email or password.')
@@ -37,13 +62,18 @@ export default function Login() {
         </div>
 
         <h1>Welcome Back!</h1>
-        <p>Login to continue your journey with RailEase.</p>
+
+        <p>
+          Login to continue your journey with RailEase.
+        </p>
 
         <form onSubmit={handleLogin}>
 
           <label>Email Address</label>
+
           <div className="input-box">
             <Mail size={18} />
+
             <input
               type="email"
               placeholder="Enter your email"
@@ -54,8 +84,10 @@ export default function Login() {
           </div>
 
           <label>Password</label>
+
           <div className="input-box">
             <Lock size={18} />
+
             <input
               type="password"
               placeholder="Enter your password"
@@ -82,7 +114,8 @@ export default function Login() {
         </form>
 
         <p className="auth-switch">
-          Don't have an account? <Link to="/register">Register</Link>
+          Don't have an account?{' '}
+          <Link to="/register">Register</Link>
         </p>
 
       </div>
